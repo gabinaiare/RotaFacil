@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 
 class PerfilController extends Controller
 {
-    private const CATEGORIAS = ['A', 'B', 'C', 'D', 'E', 'AB', 'AC', 'AD', 'AE'];
+    private const CATEGORIAS = ['A', 'B', 'C', 'D', 'E', 'ACC'];
 
     public function index(Request $request)
     {
