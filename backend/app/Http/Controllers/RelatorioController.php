@@ -79,17 +79,19 @@ class RelatorioController extends Controller
             default => $hoje->copy()->subDays(29)->startOfDay(),
         };
 
-        if ($periodo === 'custom') {
-            try {
-                $de = Carbon::createFromFormat('Y-m-d', (string) $request->query('de'))->startOfDay();
-                $ate = Carbon::createFromFormat('Y-m-d', (string) $request->query('ate'))->endOfDay();
+        if ($periodo === 'custom' && ($request->has('de') || $request->has('ate'))) {
+            $datas = $request->validate([
+                'de' => ['required', 'date_format:Y-m-d'],
+                'ate' => ['required', 'date_format:Y-m-d', 'after_or_equal:de'],
+            ]);
 
-                if ($ate->gte($de) && abs($de->diffInDays($ate)) <= 731) {
-                    $inicio = $de;
-                    $fim = $ate;
-                }
-            } catch (\Throwable) {
-                // datas inválidas: mantém os últimos 30 dias
+            $inicio = Carbon::createFromFormat('Y-m-d', $datas['de'])->startOfDay();
+            $fim = Carbon::createFromFormat('Y-m-d', $datas['ate'])->endOfDay();
+
+            if ($inicio->diffInDays($fim) > 731) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'ate' => 'Selecione um intervalo de até 731 dias.',
+                ]);
             }
         }
 
@@ -110,17 +112,10 @@ class RelatorioController extends Controller
                 ->where(fn ($q) => $q->where('v.user_id', $uid)->where('pa.situacao', 'ativa'))
                 ->orWhere('e.user_id', $uid));
 
-        $recebidoMes = (float) $pagamentos()
-            ->where('pg.situacao', 'pago')
-            ->whereBetween('pg.data_pagamento', [now()->startOfMonth(), now()])
-            ->sum('pg.valor');
-
         $recebidoPeriodo = (float) $pagamentos()
             ->where('pg.situacao', 'pago')
             ->whereBetween('pg.data_pagamento', [$inicio, $fim])
             ->sum('pg.valor');
-
-        $fiadoTotal = (float) $pagamentos()->where('pg.situacao', 'pendente')->sum('pg.valor');
 
         // Vendas do período (pela data em que foram registradas)
         $passagens = Passagem::whereHas('viagem', fn ($q) => $q->where('user_id', $uid))
@@ -185,9 +180,10 @@ class RelatorioController extends Controller
             'fiado' => $g->sum('saldo'),
         ])->sortByDesc('valor')->values();
 
-        // Situação atual (não depende do período)
-        $agendadas = $motorista->viagens()
-            ->where('situacao', 'agendada')
+        // Viagens não canceladas, pela data de saída no período (inclui histórico arquivado)
+        $viagens = $motorista->viagens()
+            ->where('situacao', '!=', 'cancelada')
+            ->whereBetween('saida', [$inicio, $fim])
             ->withCount(['passagens as ocupados' => fn ($q) => $q->where('situacao', 'ativa')])
             ->get();
 
@@ -222,16 +218,15 @@ class RelatorioController extends Controller
         }
 
         return [
-            'recebidoMes' => $recebidoMes,
             'recebidoPeriodo' => $recebidoPeriodo,
-            'fiadoTotal' => $fiadoTotal,
+            'fiadoTotal' => (float) $linhas->sum('saldo'),
             'valorVendas' => (float) $linhas->sum('valor'),
             'valorMedio' => $passagens->count() ? (float) $passagens->avg('valor') : 0.0,
             'clientes' => $passagens->pluck('passageiro_id')->unique()->count(),
-            'rotasCadastradas' => $agendadas->count(),
-            'passagensOcupadas' => (int) $agendadas->sum('ocupados'),
-            'assentosLivres' => (int) $agendadas->sum(fn ($v) => max(0, $v->capacidade - $v->ocupados)),
-            'veiculosDisponiveis' => $motorista->veiculos()->where('situacao', 'disponivel')->count(),
+            'rotasCadastradas' => $viagens->count(),
+            'passagensOcupadas' => (int) $viagens->sum('ocupados'),
+            'assentosLivres' => (int) $viagens->sum(fn ($v) => max(0, $v->capacidade - $v->ocupados)),
+            'veiculosDisponiveis' => $viagens->pluck('veiculo_id')->unique()->count(),
             'linhas' => $linhas,
             'rotas' => $rotas,
             'formas' => $formas,

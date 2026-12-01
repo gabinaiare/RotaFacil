@@ -108,17 +108,17 @@
                     $texto = rawurlencode($mensagem);
                     @endphp
 
-                            <a class="botao secundario" href="{{ route('passagens.comprovante', $p->id) }}" target="_blank">Ver comprovante</a>
+                            <a class="acao-presenca acao-comprovante" href="{{ route('passagens.comprovante', $p->id) }}" target="_blank">Ver comprovante</a>
 
                                 @if (strlen($fone) >= 10)
-                                    <a class="botao secundario" href="https://wa.me/55{{ $fone }}?text={{ $texto }}" target="_blank" rel="noopener">Confirmar via WhatsApp</a>
+                                    <a class="acao-presenca acao-whatsapp" href="https://wa.me/55{{ $fone }}?text={{ $texto }}" target="_blank" rel="noopener">Confirmar via WhatsApp</a>
                                 @endif
 
                                 @if ($p->saldo > 0)
-                                    <a class="botao secundario" href="#pagamento-{{ $p->id }}">Receber</a>
+                                    <a class="acao-presenca receber-passagem" href="#pagamento-{{ $p->id }}">Receber</a>
                                 @endif
 
-                                <a class="botao secundario" href="#cancelar-passagem-{{ $p->id }}">Cancelar passagem</a>
+                                <a class="acao-presenca negativa acao-cancelar" href="#cancelar-passagem-{{ $p->id }}">Cancelar passagem</a>
                             @else
                                 <span class="assento-liberado">Assento liberado</span>
                             @endif

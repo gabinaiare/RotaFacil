@@ -47,9 +47,11 @@ Route::middleware('guest')->group(function () {
     Route::put('/viagens/{id}', [ViagemController::class, 'update'])->whereNumber('id')->name('viagens.update');
     Route::post('/viagens/{id}/cancelar', [ViagemController::class, 'cancelar'])->whereNumber('id')->name('viagens.cancelar');
     Route::post('/viagens/{id}/concluir', [ViagemController::class, 'concluir'])->whereNumber('id')->name('viagens.concluir');
+    Route::delete('/viagens/{id}', [ViagemController::class, 'destroy'])->whereNumber('id')->name('viagens.destroy');
 
     Route::get('/passagens', [PassagemController::class, 'index'])->name('passagens.index');
     Route::post('/passagens', [PassagemController::class, 'store'])->name('passagens.store');
+    Route::put('/passagens/{id}/viagem', [PassagemController::class, 'alterarViagem'])->whereNumber('id')->name('passagens.alterar-viagem');
     Route::post('/passagens/{id}/cancelar', [PassagemController::class, 'cancelar'])->whereNumber('id')->name('passagens.cancelar');
     Route::post('/passagens/{id}/pagamento', [PassagemController::class, 'receber'])->whereNumber('id')->name('passagens.receber');
     Route::get('/passagens/{id}/comprovante', [PassagemController::class, 'comprovante'])->whereNumber('id')->name('passagens.comprovante');

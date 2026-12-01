@@ -8,8 +8,10 @@
 
     @php
         $dinheiro = fn ($v) => 'R$ ' . number_format($v, 2, ',', '.');
-        $nomeMes = mb_strtoupper(now()->translatedFormat('F'));
-        $consulta = request()->only('periodo', 'de', 'ate');
+        $consulta = ['periodo' => $periodo];
+        if ($periodo === 'custom') {
+            $consulta += ['de' => $inicio->format('Y-m-d'), 'ate' => $fim->format('Y-m-d')];
+        }
     @endphp
 
     <div class="marca-relatorio-impresso">
@@ -39,17 +41,20 @@
     <section class="periodo-personalizado cartao" aria-label="Período personalizado">
         <form method="GET" action="{{ route('relatorios.index') }}">
             <input type="hidden" name="periodo" value="custom">
-            <label>De <input type="date" name="inicio" value="{{ $inicio->format('Y-m-d') }}"></label>
-            <label>Até <input type="date" name="fim" value="{{ $fim->format('Y-m-d') }}"></label>
+            <label>De <input type="date" name="de" value="{{ old('de', $inicio->format('Y-m-d')) }}" required></label>
+            <label>Até <input type="date" name="ate" value="{{ old('ate', $fim->format('Y-m-d')) }}" required></label>
             <button class="botao" type="submit">Aplicar período</button>
         </form>
+        @foreach ($errors->all() as $erro)
+            <p role="alert">{{ $erro }}</p>
+        @endforeach
     </section>
-@endif
+    @endif
 
     <section class="destaque-mes">
-        <span>MÊS ATUAL · {{ $nomeMes }}</span>
-        <h2>{{ $dinheiro($recebidoMes) }}</h2>
-        <p>Recebido de {{ now()->startOfMonth()->format('d/m/Y') }} até {{ now()->format('d/m/Y') }}</p>
+        <span>RECEBIDO NO PERÍODO</span>
+        <h2>{{ $dinheiro($recebidoPeriodo) }}</h2>
+        <p>Recebido de {{ $inicio->format('d/m/Y') }} até {{ $fim->format('d/m/Y') }}</p>
         <div>
             <article>
                 <small>Valor das vendas no período</small>
@@ -80,33 +85,33 @@
         </article>
 
         <article class="indicador">
-            <p>Fiado a receber</p>
+            <p>Fiado das vendas do período</p>
             <strong class="amarelo">{{ $dinheiro($fiadoTotal) }}</strong>
-            <a class="link-fiado" href="{{ route('passageiros.index', ['filtro' => 'fiado']) }}">Ver clientes com fiado</a>
+            <a class="link-fiado" href="{{ route('passageiros.index', ['filtro' => 'fiado']) }}">Ver todos os clientes com fiado</a>
         </article>
 
         <article class="indicador">
-            <p>Rotas cadastradas</p>
+            <p>Viagens no período</p>
             <strong>{{ $rotasCadastradas }}</strong>
-            <small>Disponíveis no seu painel</small>
+            <small>Pela data de saída</small>
         </article>
 
         <article class="indicador">
             <p>Passagens ocupadas</p>
             <strong>{{ $passagensOcupadas }}</strong>
-            <small>Nas viagens programadas</small>
+            <small>Nas viagens do período</small>
         </article>
 
         <article class="indicador">
             <p>Assentos disponíveis</p>
             <strong>{{ $assentosLivres }}</strong>
-            <small>Somando todas as viagens</small>
+            <small>Nas viagens do período</small>
         </article>
 
         <article class="indicador">
-            <p>Meus veículos</p>
+            <p>Veículos utilizados</p>
             <strong>{{ $veiculosDisponiveis }}</strong>
-            <small>Prontos para viajar</small>
+            <small>Vinculados às viagens do período</small>
         </article>
     </section>
 

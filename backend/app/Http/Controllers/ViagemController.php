@@ -21,6 +21,7 @@ class ViagemController extends Controller
 
         // Parte sempre do motorista logado: cada um vê só as próprias viagens
         $viagens = $motorista->viagens()
+            ->whereNull('arquivada_em')
             ->with([
                 'veiculo',
                 'passagens' => fn ($q) => $q->where('situacao', 'ativa')
@@ -40,6 +41,9 @@ class ViagemController extends Controller
         return view('viagens.index', [
             'viagens' => $viagens,
             'veiculos' => $veiculos,
+            'viagensEdicao' => $motorista->viagens()->where('situacao', 'agendada')
+                ->whereNull('arquivada_em')->with(['passagens' => fn ($q) => $q->where('situacao', 'ativa')])
+                ->orderBy('saida')->get(),
             'busca' => $busca,
             'data' => $dataValida ? $data : '',
         ]);
@@ -131,6 +135,22 @@ class ViagemController extends Controller
 
         return redirect()->route('viagens.index')
             ->with('status', 'Viagem marcada como concluída.');
+    }
+
+    public function destroy(Request $request, int $id)
+    {
+        $viagem = $request->user()->viagens()->findOrFail($id);
+
+        if ($viagem->situacao !== 'concluida') {
+            return redirect()->route('viagens.index')
+                ->with('erro', 'Só é possível excluir viagens concluídas.');
+        }
+
+        $viagem->arquivada_em = now();
+        $viagem->save();
+
+        return redirect()->route('viagens.index')
+            ->with('status', 'Viagem excluída da lista. Histórico preservado.');
     }
 
     private function validar(Request $request, ?Viagem $viagem = null)

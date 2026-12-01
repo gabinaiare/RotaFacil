@@ -66,7 +66,7 @@
                     Senha · mínimo 8 caracteres
                     <span class="campo-senha">
                         <input type="password" name="password" placeholder="Digite sua senha" autocomplete="new-password" required>
-                        <span class="olhinho-senha" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
+                        <button type="button" class="olhinho-senha" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="risco-senha" d="M3 3l18 18" style="display: none"></path></svg></button>
                     </span>
                 </label>
                 @error('password') <p class="erro-formulario">{{ $message }}</p> @enderror
@@ -75,7 +75,7 @@
                     Confirme sua senha
                     <span class="campo-senha">
                         <input type="password" name="password_confirmation" placeholder="Digite sua senha novamente" autocomplete="new-password" required>
-                        <span class="olhinho-senha" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
+                        <button type="button" class="olhinho-senha" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="risco-senha" d="M3 3l18 18" style="display: none"></path></svg></button>
                     </span>
                 </label>
 
@@ -84,5 +84,6 @@
             <p class="observacao-acesso">Já tem conta? <a href="{{ route('login') }}">Entrar</a></p>
         </main>
     </div>
+    <script src="{{ asset('js/senha.js') }}" defer></script>
 </body>
 </html>

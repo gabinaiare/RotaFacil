@@ -47,7 +47,10 @@
 
                 <label>
                     Senha
-                    <input type="password" name="password" placeholder="Digite sua senha" autocomplete="current-password" required>
+                    <span class="campo-senha">
+                        <input type="password" name="password" placeholder="Digite sua senha" autocomplete="current-password" required>
+                        <button type="button" class="olhinho-senha" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="risco-senha" d="M3 3l18 18" style="display: none"></path></svg></button>
+                    </span>
                 </label>
                 @error('password')
                     <p class="erro-formulario">{{ $message }}</p>
@@ -64,5 +67,6 @@
             window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
         }
     </script>
+    <script src="{{ asset('js/senha.js') }}" defer></script>
 </body>
 </html>

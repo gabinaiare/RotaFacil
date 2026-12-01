@@ -213,6 +213,12 @@
         min-width: 0;
     }
 
+    body:has(#conteudo > .atalhos) main > .rodape-pagina {
+        grid-column: 1 / -1;
+        grid-row: 9;
+        order: 1;
+    }
+
     body:has(#conteudo > .atalhos) main > h1 {
         padding-right: 180px;
     }
@@ -294,6 +300,10 @@
     body:has(#conteudo > .atalhos) .cabecalho-veiculos {
         grid-row: 7;
         padding: 4px 0 0;
+    }
+
+    body:has(#conteudo > .atalhos) main > .cabecalho-veiculos + .texto-secundario {
+        grid-row: 8;
     }
 
     body:has(#conteudo > .atalhos) main > .veiculo {
@@ -740,7 +750,7 @@
 }
 
 @media screen and (min-width: 1100px) {
-    :is(.pagina-estatisticas, .pagina-relatorios):has(.seletor-periodo input[value="4"]:checked) .periodo-personalizado {
+    :is(.pagina-estatisticas, .pagina-relatorios):has(.seletor-periodo input:is([value="4"], [value="custom"]):checked) .periodo-personalizado {
         display: block;
         padding: 20px;
         margin: 20px 0;
@@ -769,7 +779,7 @@
 }
 
 @media screen and (max-width: 1099px) {
-    :is(.pagina-estatisticas, .pagina-relatorios):has(.seletor-periodo input[value="4"]:checked) .periodo-personalizado {
+    :is(.pagina-estatisticas, .pagina-relatorios):has(.seletor-periodo input:is([value="4"], [value="custom"]):checked) .periodo-personalizado {
         display: block;
         margin: 20px 0;
         padding: 20px;
@@ -858,7 +868,7 @@
         color: #087b59;
     }
 
-    .encomenda-card > .acoes-card > a[href="#status-encomenda"] {
+    .encomenda-card > .acoes-card > a[href^="#status-encomenda-"] {
         background: var(--azul-escuro);
         border-color: var(--azul-escuro);
         color: #fff;
@@ -878,7 +888,7 @@
         color: #125e47;
     }
 
-    .encomenda-card > .acoes-card > a[href="#status-encomenda"]:hover {
+    .encomenda-card > .acoes-card > a[href^="#status-encomenda-"]:hover {
         background: #29495e;
         border-color: #29495e;
         color: #fff;
@@ -1013,7 +1023,8 @@
 }
 
 .acoes-exportar > .botao,
-.acoes-registro > a {
+.acoes-registro > a,
+.acoes-registro > form > .concluir-viagem {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1035,6 +1046,11 @@
     background: var(--verde);
     border-color: var(--verde);
     color: #fff;
+}
+
+.acoes-registro > form > .concluir-viagem {
+    cursor: pointer;
+    font-family: inherit;
 }
 
 .acoes-registro > a.perigo {
@@ -1071,9 +1087,14 @@
         margin-bottom: 4px;
     }
 
-    .acoes-registro > a {
+    .acoes-registro > a,
+    .acoes-registro > form > .concluir-viagem {
         min-width: 0;
         min-height: 44px;
+    }
+
+    .acoes-registro > form > .concluir-viagem {
+        width: 100%;
     }
 
     .acoes-registro > a[href*="solicitar-confirmacao"] {

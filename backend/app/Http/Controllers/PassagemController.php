@@ -194,6 +194,55 @@ class PassagemController extends Controller
             ->with('comprovante', $passagem->id);
     }
 
+    public function alterarViagem(Request $request, int $id)
+    {
+        $passagem = $this->doMotorista($request, $id);
+        $origemId = $passagem->viagem_id;
+        $voltar = route('viagens.index') . '#editar-passageiro-' . $id;
+        $validador = Validator::make($request->all(), [
+            'destino_assento' => ['required', 'string', 'regex:/^[0-9]{1,18}:[0-9]{1,5}$/'],
+        ]);
+
+        if ($validador->fails()) {
+            return redirect($voltar)->withErrors($validador, 'edicao_passagem_' . $id)->withInput();
+        }
+
+        [$destinoId, $assento] = array_map('intval', explode(':', $request->input('destino_assento')));
+
+        try {
+            DB::transaction(function () use ($request, $id, $origemId, $destinoId, $assento) {
+                $viagens = Viagem::where('user_id', $request->user()->id)
+                    ->whereIn('id', [$origemId, $destinoId])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+                $origem = $viagens->get($origemId);
+                $destino = $viagens->get($destinoId);
+                $passagem = Passagem::where('viagem_id', $origemId)->lockForUpdate()->find($id);
+
+                if (! $origem || ! $destino || ! $passagem || $passagem->situacao !== 'ativa'
+                    || $origem->situacao !== 'agendada' || $destino->situacao !== 'agendada'
+                    || $origem->arquivada_em || $destino->arquivada_em) {
+                    throw ValidationException::withMessages(['destino_assento' => 'A passagem ou a viagem não está disponível para alteração.']);
+                }
+
+                if ($assento < 1 || $assento > $destino->capacidade || $destino->passagens()
+                    ->where('situacao', 'ativa')->where('assento', $assento)->where('id', '!=', $id)->exists()) {
+                    throw ValidationException::withMessages(['destino_assento' => 'Assento indisponível. Escolha outro lugar.']);
+                }
+
+                $passagem->update(['viagem_id' => $destinoId, 'assento' => $assento]);
+            });
+        } catch (ValidationException $e) {
+            return redirect($voltar)->withErrors($e->errors(), 'edicao_passagem_' . $id)->withInput();
+        } catch (QueryException $e) {
+            if ($e->getCode() === '23000') {
+                return redirect($voltar)->withErrors(['destino_assento' => 'Assento indisponível. Escolha outro lugar.'], 'edicao_passagem_' . $id)->withInput();
+            }
+            throw $e;
+        }
+
+        return redirect(route('viagens.index') . '#detalhe-viagem-' . $destinoId)
+            ->with('status', 'Viagem do passageiro atualizada.');
+    }
+
     /** UC-09: cancelar passagem (o histórico é mantido e o assento fica livre) */
     public function cancelar(Request $request, int $id)
     {

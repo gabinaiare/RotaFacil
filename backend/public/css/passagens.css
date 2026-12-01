@@ -518,34 +518,64 @@
 }
 
 .pagina-passagens .lista-confirmacoes .botoes-presenca {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(150px, 1fr));
+    gap: 10px;
+    align-items: stretch;
+    justify-content: end;
+    width: min(100%, 380px);
+    margin-left: auto;
 }
 
 .pagina-passagens .lista-confirmacoes .acao-presenca {
     display: inline-flex;
     justify-content: center;
     align-items: center;
-    min-height: 36px;
-    padding: 8px 12px;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    box-sizing: border-box;
+    padding: 10px 12px;
     border: 1px solid #cddbe5;
-    border-radius: 8px;
+    border-radius: 10px;
     background: #fff;
     color: #29495f;
     font-size: 12px;
-    font-weight: 600;
-    line-height: 18px;
+    font-weight: 700;
+    line-height: 1.35;
     text-align: center;
     text-decoration: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
     opacity: 1;
+    transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .15s;
+}
+
+.pagina-passagens .lista-confirmacoes .acao-presenca:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
 }
 
 .pagina-passagens .lista-confirmacoes a.acao-presenca:hover {
     background: #edf3f7;
     border-color: #9eb6c7;
+}
+
+.pagina-passagens .lista-confirmacoes .acao-presenca.acao-comprovante {
+    background: #fff;
+    border-color: #ccd9e3;
+    color: #29495f;
+}
+
+.pagina-passagens .lista-confirmacoes .acao-presenca.acao-whatsapp {
+    border-color: var(--azul-escuro);
+    background: var(--azul-escuro);
+    color: #fff;
+}
+
+.pagina-passagens .lista-confirmacoes .acao-presenca.acao-whatsapp:hover {
+    border-color: #29495e;
+    background: #29495e;
+    color: #fff;
 }
 
 .pagina-passagens .lista-confirmacoes .acao-presenca[href="#editar-passagem"],
@@ -624,15 +654,13 @@
     .pagina-passagens .lista-confirmacoes .botoes-presenca {
         grid-column: 1 / -1;
         grid-row: 2;
-        flex-wrap: nowrap;
         margin: 0;
+        width: min(100%, 400px);
     }
 
     .pagina-passagens .lista-confirmacoes .acao-presenca {
-        flex: 0 0 auto;
-        white-space: nowrap;
-        padding-inline: 10px;
         font-size: 11px;
+        padding-inline: 10px;
     }
 }
 
@@ -645,6 +673,7 @@
     .pagina-passagens .lista-confirmacoes .botoes-presenca {
         grid-column: 4;
         grid-row: 1;
+        width: 420px;
     }
 }
 

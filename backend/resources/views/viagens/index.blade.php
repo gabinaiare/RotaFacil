@@ -93,11 +93,12 @@
                 @if ($agendada)
                     <div class="acoes-registro">
                         <a href="#editar-viagem-{{ $v->id }}">Editar</a>
-                        <form method="POST" action="{{ route('viagens.concluir', $v->id) }}" style="display:inline">
-                            @csrf
-                            <button type="submit" class="link-botao">Marcar como concluída</button>
-                        </form>
+                        <a href="#concluir-viagem-{{ $v->id }}">Marcar como concluída</a>
                         <a class="perigo" href="#cancelar-viagem-{{ $v->id }}">Cancelar viagem</a>
+                    </div>
+                @elseif ($v->situacao === 'concluida')
+                    <div class="acoes-registro">
+                        <a class="perigo" href="#excluir-viagem-{{ $v->id }}">Excluir</a>
                     </div>
                 @endif
             </div>
@@ -189,6 +190,11 @@
                         <article class="cartao bloco">
                             <h3>{{ $passagem->passageiro->nome }}</h3>
                             <p class="texto-secundario">Assento {{ $passagem->assento }} • {{ $situacaoPagamento($passagem) }}</p>
+                            @if ($v->situacao === 'agendada')
+                                <div style="display: flex; justify-content: flex-end; margin-top: 12px;">
+                                    <a class="botao secundario" style="width: auto;" href="#editar-passageiro-{{ $passagem->id }}">Editar passagem</a>
+                                </div>
+                            @endif
                         </article>
                     @empty
                         <p class="texto-secundario">Nenhuma passagem vendida para esta viagem.</p>
@@ -209,6 +215,9 @@
         </section>
 
         @if ($v->situacao === 'agendada')
+            @foreach ($v->passagens as $passagem)
+                @include('viagens._editar_passagem', ['viagem' => $v, 'passagem' => $passagem])
+            @endforeach
             @include('viagens._formulario', [
                 'idPainel' => 'editar-viagem-' . $v->id,
                 'titulo' => 'Editar viagem',
@@ -219,6 +228,34 @@
                 'usarOld' => session('editando') == $v->id,
                 'botao' => 'Salvar alterações',
             ])
+
+            {{-- Confirmar conclusão da viagem --}}
+            <section class="janela" id="concluir-viagem-{{ $v->id }}" aria-label="Confirmar conclusão da viagem">
+                <a class="fundo-janela" href="#" aria-label="Fechar painel"></a>
+
+                <section class="painel" role="dialog" aria-modal="true" aria-labelledby="concluir-viagem-{{ $v->id }}-titulo" tabindex="-1">
+                    <header class="painel-cabecalho">
+                        <div>
+                            <span class="marca-painel">ROTA FÁCIL</span>
+                            <h2 id="concluir-viagem-{{ $v->id }}-titulo">Concluir viagem</h2>
+                        </div>
+                        <a class="fechar-painel" href="#" aria-label="Fechar confirmação">×</a>
+                    </header>
+
+                    <p>Tem certeza de que deseja marcar esta viagem como concluída?</p>
+                    <p class="nota">
+                        {{ $v->origem }} → {{ $v->destino }} • {{ $v->saida->format('d/m/Y • H:i') }}
+                    </p>
+
+                    <form class="formulario" method="POST" action="{{ route('viagens.concluir', $v->id) }}">
+                        @csrf
+                        <div class="acoes">
+                            <a class="botao secundario" href="#">Cancelar</a>
+                            <button type="submit" class="botao">Confirmar</button>
+                        </div>
+                    </form>
+                </section>
+            </section>
 
             {{-- Cancelar viagem --}}
             <section class="janela" id="cancelar-viagem-{{ $v->id }}" aria-label="Painel: cancelar viagem">
@@ -257,6 +294,37 @@
                     </form>
                 </section>
             </section>
+        @elseif ($v->situacao === 'concluida')
+            {{-- Confirmar exclusão da viagem --}}
+            <section class="janela" id="excluir-viagem-{{ $v->id }}" aria-label="Confirmar exclusão da viagem">
+                <a class="fundo-janela" href="#" aria-label="Fechar painel"></a>
+
+                <section class="painel" role="dialog" aria-modal="true" aria-labelledby="excluir-viagem-{{ $v->id }}-titulo" tabindex="-1">
+                    <header class="painel-cabecalho">
+                        <div>
+                            <span class="marca-painel">ROTA FÁCIL</span>
+                            <h2 id="excluir-viagem-{{ $v->id }}-titulo">Excluir viagem</h2>
+                        </div>
+                        <a class="fechar-painel" href="#" aria-label="Fechar confirmação">×</a>
+                    </header>
+
+                    <p>Tem certeza de que deseja excluir esta viagem da lista?</p>
+                    <p class="nota">O histórico de passagens, encomendas e pagamentos será preservado.</p>
+                    <p class="nota">
+                        {{ $v->origem }} → {{ $v->destino }} • {{ $v->saida->format('d/m/Y • H:i') }}
+                    </p>
+
+                    <form class="formulario" method="POST" action="{{ route('viagens.destroy', $v->id) }}">
+                        @csrf
+                        @method('DELETE')
+                        <div class="acoes">
+                            <a class="botao secundario" href="#">Cancelar</a>
+                            <button type="submit" class="botao">Confirmar exclusão</button>
+                        </div>
+                    </form>
+                </section>
+            </section>
+
         @endif
     @endforeach
 @endsection
