@@ -193,8 +193,7 @@ composer test
 
 ## 8. Protótipo
 
-- **Protótipo navegável:** [Acessar protótipo](https://gabinaiare.github.io/RotaFacil/src/html/login.html)
-- **Código do protótipo (HTML/CSS):** pasta [`src/html`](src/html).
+- **Protótipo navegável:** [Acessar protótipo](https://gabinaiare.github.io/RotaFacil/src/Frontend/html/login.html)
 
 ## 9. Backlog
 
