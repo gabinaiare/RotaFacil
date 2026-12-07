@@ -30,9 +30,10 @@
 6. [Arquitetura mínima](#6-arquitetura-mínima)
 7. [Instruções de execução](#7-instruções-de-execução)
 8. [Protótipo](#8-protótipo)
-9. [Integrantes da equipe](#9-integrantes-da-equipe)
-10. [Status atual do desenvolvimento](#10-status-atual-do-desenvolvimento)
-11. [Licença](#licença)
+9. [Backlog](#9-backlog)
+10. [Integrantes da equipe](#10-integrantes-da-equipe)
+11. [Status atual do desenvolvimento](#11-status-atual-do-desenvolvimento)
+12. [Licença](#licença)
 
 ---
 
@@ -81,23 +82,26 @@ O Rota Fácil centraliza essas informações, aplica regras de negócio (como co
 
 ```
 RotaFacil/
-├── Frontend/                  # Protótipo estático das telas (HTML + CSS)
-│   ├── html/                  # Telas: login, cadastro, viagens, passagens, encomendas...
-│   ├── css/
-│   └── assets/
-├── backend/                   # Código-fonte do MVP (aplicação Laravel)
-│   ├── app/
-│   │   ├── Http/Controllers/  # Regras de cada módulo (Auth, Viagem, Passagem, Encomenda...)
-│   │   └── Models/            # Entidades (User, Veiculo, Passageiro, Viagem, Passagem...)
-│   ├── database/
-│   │   ├── migrations/        # Estrutura do banco de dados
-│   │   └── seeders/           # Dados de demonstração
-│   ├── public/                # CSS, imagens, manifest.json e service worker (sw.js)
-│   ├── resources/
-│   │   ├── css/ e js/         # Entradas do Vite/Tailwind
-│   │   └── views/             # Telas em Blade (auth, viagens, passagens, encomendas...)
-│   ├── routes/web.php        # Mapa de rotas da aplicação
-│   └── tests/                 # Testes automatizados
+├── docs/
+│   └── backlog.md
+├── src/ 
+│   ├── Frontend/                  # Protótipo estático das telas (HTML + CSS)
+│   │   ├── html/                  # Telas: login, cadastro, viagens, passagens, encomendas...
+│   │   ├── css/
+│   │   └── assets/
+│   └── backend/                   # Código-fonte do MVP (aplicação Laravel)
+│       ├── app/
+│       │   ├── Http/Controllers/  # Regras de cada módulo (Auth, Viagem, Passagem, Encomenda...)
+│       │   └── Models/            # Entidades (User, Veiculo, Passageiro, Viagem, Passagem...)
+│       ├── database/
+│       │   ├── migrations/        # Estrutura do banco de dados
+│       │   └── seeders/           # Dados de demonstração
+│       ├── public/                # CSS, imagens, manifest.json e service worker (sw.js)
+│       ├── resources/
+│       │   ├── css/ e js/         # Entradas do Vite/Tailwind
+│       │   └── views/             # Telas em Blade (auth, viagens, passagens, encomendas...)
+│       ├── routes/web.php         # Mapa de rotas da aplicação
+│       └── tests/                 # Testes automatizados
 ├── LICENSE
 └── README.md
 ```
@@ -189,10 +193,14 @@ composer test
 
 ## 8. Protótipo
 
-- **Protótipo navegável:** [COLOCAR AQUI O LINK DO PROTÓTIPO](https://)
-- **Protótipo em HTML/CSS:** pasta [`Frontend/html`](Frontend/html). Abra o `index.html` ou o `login.html` no navegador.
+- **Protótipo navegável:** [Acessar protótipo](https://gabinaiare.github.io/RotaFacil/src/html/login.html)
+- **Código do protótipo (HTML/CSS):** pasta [`src/html`](src/html).
 
-## 9. Integrantes da equipe
+## 9. Backlog
+
+O backlog atualizado, com as histórias de usuário, a prioridade e o status de implementação, está em [`docs/BACKLOG.md`](docs/BACKLOG.md).
+
+## 10. Integrantes da equipe
 
 <table>
   <tr>
@@ -223,7 +231,7 @@ composer test
   </tr>
 </table>
 
-## 10. Status atual do desenvolvimento
+## 11. Status atual do desenvolvimento
 
 **Fase:** MVP em evolução.
 
@@ -238,10 +246,6 @@ composer test
 | Pagamentos (dinheiro, Pix, cartão, fiado) | Implementado |
 | Relatórios (consulta e exportação CSV) | Implementado |
 | Perfil do motorista | Implementado |
-| PWA (instalação no celular) | Parcialmente implementado |
-| Testes automatizados | Parcialmente implementado (cobertura inicial) |
-
-**Próximos passos:** *(liste aqui o que ainda falta, por exemplo: integração de pagamento online, notificações aos passageiros, ampliação dos testes, etc.)*
 
 ## Licença
 
